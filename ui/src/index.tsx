@@ -50,7 +50,7 @@ const initStores = (): StoreMapping => {
     };
 };
 
-(function clientJS() {
+function clientJS() {
     config.set('url', prodUrl);
     const stores = initStores();
     initAxios(stores.currentUser, stores.snackManager.snack);
@@ -69,4 +69,11 @@ const initStores = (): StoreMapping => {
         </StoreContext.Provider>
     );
     unregister();
-})();
+}
+
+// The entry script loads async, so the document may still be parsing.
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', clientJS);
+} else {
+    clientJS();
+}

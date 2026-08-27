@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io/fs"
 	"net/http"
+	"regexp"
 	"strings"
 
 	"github.com/gin-contrib/gzip"
@@ -59,8 +60,22 @@ func Register(
 	if err != nil {
 		panic(err)
 	}
-	ui.GET("/static/*any", gin.WrapH(http.FileServer(http.FS(subBox))))
+	fileServer := http.FileServer(http.FS(subBox))
+	ui.GET("/static/*any", func(ctx *gin.Context) {
+		if contentHashedName.MatchString(ctx.Param("any")) {
+			// Content-hashed files never change under the same name, so
+			// repeat visits can skip the request entirely.
+			ctx.Header("Cache-Control", "public, max-age=31536000, immutable")
+		} else {
+			ctx.Header("Cache-Control", "public, max-age=3600")
+		}
+		fileServer.ServeHTTP(ctx.Writer, ctx.Request)
+	})
 }
+
+// contentHashedName matches the build-time content hash the bundler puts
+// before the file extension (e.g. index-h2u5W5Ox.js).
+var contentHashedName = regexp.MustCompile(`-[A-Za-z0-9_-]{8}\.[a-z0-9]+$`)
 
 func noop(s string) string {
 	return s
@@ -74,6 +89,9 @@ func serveFile(name, contentType string, convert func(string) string) gin.Handle
 	converted := convert(string(content))
 	return func(ctx *gin.Context) {
 		ctx.Header("Content-Type", contentType)
+		// A short freshness window lets repeat visits skip the request while
+		// still picking up configuration or version changes quickly.
+		ctx.Header("Cache-Control", "private, max-age=300")
 		ctx.String(200, converted)
 	}
 }

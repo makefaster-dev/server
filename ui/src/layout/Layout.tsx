@@ -17,12 +17,7 @@ import ScrollUpButton from '../common/ScrollUpButton';
 import SettingsDialog from '../common/SettingsDialog';
 import ElevationForm from '../common/ElevationForm';
 import * as config from '../config';
-import Applications from '../application/Applications';
-import Clients from '../client/Clients';
-import Plugins from '../plugin/Plugins';
 import Login from '../user/Login';
-import Messages from '../message/Messages';
-import Users from '../user/Users';
 import {observer} from 'mobx-react-lite';
 import {ConnectionErrorBanner} from '../common/ConnectionErrorBanner';
 import {useStores} from '../stores';
@@ -30,6 +25,13 @@ import {SnackbarProvider} from 'notistack';
 import LoadingSpinner from '../common/LoadingSpinner';
 import {isThemeKey, ThemeKey} from './theme';
 import DefaultPage from '../common/DefaultPage';
+
+const Messages = React.lazy(() => import('../message/Messages'));
+const Applications = React.lazy(() => import('../application/Applications'));
+const Clients = React.lazy(() => import('../client/Clients'));
+const Users = React.lazy(() => import('../user/Users'));
+const Plugins = React.lazy(() => import('../plugin/Plugins'));
+const PluginDetailView = React.lazy(() => import('../plugin/PluginDetailView'));
 
 const useStyles = makeStyles()((theme: Theme) => ({
     content: {
@@ -132,34 +134,30 @@ const Layout = observer(() => {
                                     setNavOpen={setNavOpen}
                                 />
                                 <main className={classes.content}>
-                                    <Routes>
-                                        <Route path="/login" element={<Login />} />
-                                        <Route path="/" element={authed(<Messages />)} />
-                                        <Route
-                                            path="/messages/:id"
-                                            element={authed(<Messages />)}
-                                        />
-                                        <Route
-                                            path="/applications"
-                                            element={authed(<Applications />)}
-                                        />
-                                        <Route path="/clients" element={authed(<Clients />)} />
-                                        <Route
-                                            path="/users"
-                                            element={authed(elevated(<Users />))}
-                                        />
-                                        <Route path="/plugins" element={authed(<Plugins />)} />
-                                        <Route
-                                            path="/plugins/:id"
-                                            element={authed(
-                                                <Lazy
-                                                    component={() =>
-                                                        import('../plugin/PluginDetailView')
-                                                    }
-                                                />
-                                            )}
-                                        />
-                                    </Routes>
+                                    <React.Suspense fallback={<LoadingSpinner />}>
+                                        <Routes>
+                                            <Route path="/login" element={<Login />} />
+                                            <Route path="/" element={authed(<Messages />)} />
+                                            <Route
+                                                path="/messages/:id"
+                                                element={authed(<Messages />)}
+                                            />
+                                            <Route
+                                                path="/applications"
+                                                element={authed(<Applications />)}
+                                            />
+                                            <Route path="/clients" element={authed(<Clients />)} />
+                                            <Route
+                                                path="/users"
+                                                element={authed(elevated(<Users />))}
+                                            />
+                                            <Route path="/plugins" element={authed(<Plugins />)} />
+                                            <Route
+                                                path="/plugins/:id"
+                                                element={authed(<PluginDetailView />)}
+                                            />
+                                        </Routes>
+                                    </React.Suspense>
                                 </main>
                             </div>
                             {showSettings && (
@@ -174,17 +172,6 @@ const Layout = observer(() => {
         </StyledEngineProvider>
     );
 });
-
-// eslint-disable-next-line
-const Lazy = ({component}: {component: () => Promise<{default: React.ComponentType<any>}>}) => {
-    const Component = React.lazy(component);
-
-    return (
-        <React.Suspense fallback={<LoadingSpinner />}>
-            <Component />
-        </React.Suspense>
-    );
-};
 
 const RequireAuth: React.FC<
     React.PropsWithChildren<{loggedIn: boolean; authenticating: boolean}>

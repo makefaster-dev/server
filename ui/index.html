@@ -29,12 +29,74 @@
     <meta name="msapplication-wide310x150logo" content="static/mstile-310x150.png" />
     <meta name="msapplication-square310x310logo" content="static/mstile-310x310.png" />
 
+    <style>
+        /* Boot shell: paints the app frame and wordmark from static HTML+CSS
+           so first/largest paint does not wait for the app bundle. React
+           replaces #root's content on mount. */
+        body {
+            margin: 0;
+            background: #fff;
+            font-family: Roboto, Helvetica, Arial, sans-serif;
+        }
+        .boot-shell-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            box-sizing: border-box;
+            background: #1976d2;
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 400;
+            line-height: 1.334;
+        }
+        .boot-shell-main {
+            margin: 64px auto 0;
+            max-width: 250px;
+            padding-top: 8px;
+        }
+        .boot-shell-main h1 {
+            margin: 0;
+            min-width: 300px;
+            color: rgba(0, 0, 0, 0.87);
+            font-size: 2.5rem;
+            font-weight: 400;
+            line-height: 1.235;
+            letter-spacing: 0.00735em;
+        }
+        @media (min-width: 600px) {
+            .boot-shell-bar {
+                padding: 0 24px;
+            }
+            .boot-shell-main {
+                padding-top: 24px;
+            }
+        }
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: #121212;
+            }
+            .boot-shell-bar {
+                background: #272727;
+            }
+            .boot-shell-main h1 {
+                color: #fff;
+            }
+        }
+    </style>
 </head>
 <body>
 <noscript>
     Gotify requires JavaScript.
 </noscript>
-<div id="root"></div>
+<div id="root">
+    <div class="boot-shell-bar">Gotify</div>
+    <div class="boot-shell-main"><h1>Gotify</h1></div>
+</div>
 <script>window.config = %CONFIG%;</script>
 <script type="module" src="/src/index.tsx"></script>
 </body>
