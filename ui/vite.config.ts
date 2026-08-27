@@ -34,6 +34,19 @@ export default defineConfig({
         babel({
             presets: [decoratorPreset({version: '2022-03'})],
         }),
+        {
+            // Module scripts never block parsing, but browsers still fetch
+            // them at render-blocking priority. Loading the entry async at
+            // low fetch priority lets the static boot shell paint without
+            // waiting on the bundle.
+            name: 'async-entry-script',
+            transformIndexHtml(html: string) {
+                return html.replace(
+                    '<script type="module"',
+                    '<script type="module" async fetchpriority="low"'
+                );
+            },
+        },
     ],
     define: {
         // Some libraries use the global object, even though it doesn't exist in the browser.
