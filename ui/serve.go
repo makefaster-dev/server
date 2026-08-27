@@ -74,6 +74,9 @@ func serveFile(name, contentType string, convert func(string) string) gin.Handle
 	converted := convert(string(content))
 	return func(ctx *gin.Context) {
 		ctx.Header("Content-Type", contentType)
+		// A short freshness window lets repeat visits skip the request while
+		// still picking up configuration or version changes quickly.
+		ctx.Header("Cache-Control", "private, max-age=300")
 		ctx.String(200, converted)
 	}
 }
